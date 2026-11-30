@@ -1,0 +1,163 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AfinniSifra.MainWindow"
+        Title="Afinní šifra"
+        Width="1000" Height="920"
+        MinWidth="860" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6FB">
+
+    <Window.Styles>
+        <Style Selector="Border.karta">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D5DBE7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+        <Style Selector="TextBlock.nadpisKarty">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#1F3A5F" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.popis">
+            <Setter Property="Foreground" Value="#33415C" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+
+        <Style Selector="TextBox.mono">
+            <Setter Property="FontFamily" Value="Menlo, Consolas, Courier New" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="Menlo, Consolas, Courier New" />
+        </Style>
+        <Style Selector="TextBox.jenCteni">
+            <Setter Property="Background" Value="#EEF2F8" />
+        </Style>
+
+        <Style Selector="TextBox.chyba">
+            <Setter Property="BorderBrush" Value="#C0392B" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="TextBox.chyba /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#C0392B" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <Style Selector="Button.hlavni">
+            <Setter Property="Background" Value="#2E6CDF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.hlavni:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2559B8" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.hlavni:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1D468F" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="Button.vedlejsi">
+            <Setter Property="Background" Value="#E4E8F0" />
+            <Setter Property="Foreground" Value="#33415C" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="20,14,20,16" Spacing="12">
+
+            <StackPanel Spacing="2">
+                <TextBlock Text="Afinní šifra" FontSize="30" FontWeight="Bold"
+                           Foreground="#1F3A5F" HorizontalAlignment="Center" />
+                <TextBlock Classes="mono" FontSize="15" Foreground="#4A6185" HorizontalAlignment="Center"
+                           Text="ŠT = (a · OT + b) mod 26          OT = a⁻¹ · (ŠT − b) mod 26" />
+            </StackPanel>
+
+            <Border Classes="karta">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="nadpisKarty" Text="Klíč" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="a =" FontSize="16" VerticalAlignment="Center" />
+                        <TextBox x:Name="textBoxKlicA" Classes="mono" Width="80"
+                                 TextAlignment="Center" FontWeight="Bold" Watermark="3" />
+                        <TextBlock Text="b =" FontSize="16" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <TextBox x:Name="textBoxKlicB" Classes="mono" Width="80"
+                                 TextAlignment="Center" FontWeight="Bold" Watermark="5" />
+                        <TextBlock x:Name="textBlockInverze" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </StackPanel>
+                    <TextBlock x:Name="textBlockPripustneA" Foreground="#6B7A99" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,12,*">
+                <Border Grid.Column="0" Classes="karta">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="nadpisKarty" Text="Šifrování" />
+                        <TextBlock Classes="popis" Text="Otevřený text" />
+                        <TextBox x:Name="textBoxOtevrenyText" Classes="mono" Height="110"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 Watermark="Ahoj Pepo, sejdeme se v 5 u mostu." />
+                        <Button x:Name="buttonSifruj" Classes="hlavni" Content="Zašifrovat" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="karta">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="nadpisKarty" Text="Dešifrování" />
+                        <TextBlock Classes="popis" Text="Šifrový text" />
+                        <TextBox x:Name="textBoxSifrovanyText" Classes="mono" Height="110"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 Watermark="FAVGW PRCRE FWYRY ..." />
+                        <Button x:Name="buttonDesifruj" Classes="hlavni" Content="Dešifrovat" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Classes="karta">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="nadpisKarty" Text="Výsledek" />
+
+                    <TextBlock Classes="popis" Text="Abeceda a šifrová abeceda" />
+                    <Grid ColumnDefinitions="Auto,*">
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <Border Height="30"><TextBlock Text="index" Foreground="#6B7A99" VerticalAlignment="Center" /></Border>
+                            <Border Height="30"><TextBlock Text="Abeceda" VerticalAlignment="Center" /></Border>
+                            <Border Height="30"><TextBlock Text="Šifrová" VerticalAlignment="Center" /></Border>
+                        </StackPanel>
+                        <UniformGrid x:Name="uniformGridAbecedy" Grid.Column="1" Rows="3" Columns="26" />
+                    </Grid>
+
+                    <TextBlock x:Name="textBlockFiltrovanyNadpis" Classes="popis" Text="Vyfiltrovaný text" />
+                    <TextBox x:Name="textBoxFiltrovany" Classes="mono jenCteni" IsReadOnly="True"
+                             TextWrapping="Wrap" MinHeight="36" />
+
+                    <TextBlock x:Name="textBlockPripravenyNadpis" Classes="popis" Text="Text vstupující do šifry" />
+                    <TextBox x:Name="textBoxPripraveny" Classes="mono jenCteni" IsReadOnly="True"
+                             TextWrapping="Wrap" MinHeight="36" />
+
+                    <TextBlock x:Name="textBlockVysledekNadpis" Classes="popis" Text="Zpráva"
+                               FontWeight="Bold" Foreground="#2E6CDF" />
+                    <TextBox x:Name="textBoxVysledek" Classes="mono jenCteni" IsReadOnly="True"
+                             TextWrapping="Wrap" MinHeight="80" FontSize="17" FontWeight="Bold" />
+
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,6,0,0">
+                        <Button x:Name="buttonKopirovat" Grid.Column="0" Classes="vedlejsi" Content="Kopírovat výsledek" />
+                        <Button x:Name="buttonPrenest" Grid.Column="1" Classes="vedlejsi" Content="Přenést do dešifrování"
+                                Margin="8,0,0,0" />
+                        <Button x:Name="buttonVymazat" Grid.Column="3" Classes="vedlejsi" Content="Vymazat vše" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="textBlockStav" FontWeight="Bold" TextWrapping="Wrap" MinHeight="22" />
+        </StackPanel>
+    </ScrollViewer>
+</Window>
