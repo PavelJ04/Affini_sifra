@@ -34,7 +34,7 @@ Testy (z hlavní složky, kde je `.sln`): `dotnet test`
 |---|---|
 | `AfinniSifra/Sifra.cs` | samotná šifra bez GUI: filtrace, `Sifruj()`, `Desifruj()`, inverze |
 | `AfinniSifra/MainWindow.axaml` | vzhled okna (XAML) |
-| `AfinniSifra/MainWindow.axaml.cs` | obsluha okna: tlačítka, výpisy, kontrola klíče při psaní |
+| `AfinniSifra/MainWindow.axaml.cs` | obsluha okna: tlačítka a výpisy |
 | `AfinniSifra/App.axaml(.cs)`, `Program.cs` | spuštění aplikace (standardní kostra Avalonie) |
 | `AfinniSifra.Tests/SifraTests.cs` | automatické testy logiky (xUnit) |
 

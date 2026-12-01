@@ -116,18 +116,6 @@ public static class Sifra
         return znaky.ToString().Trim(' ');
     }
 
-    public static List<char> VynechaneZnaky(string text)
-    {
-        var vynechane = new List<char>();
-        foreach (char znak in OdstranDiakritiku(text).ToUpperInvariant())
-        {
-            bool povoleny = Abeceda.Contains(znak) || Cislice.Contains(znak) || char.IsWhiteSpace(znak);
-            if (!povoleny && !vynechane.Contains(znak))
-                vynechane.Add(znak);
-        }
-        return vynechane;
-    }
-
     public static string NahradMezeryACisla(string filtrovanyText)
     {
         var vysledek = new StringBuilder();

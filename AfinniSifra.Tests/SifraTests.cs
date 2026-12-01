@@ -101,10 +101,6 @@ public class FiltraceTests
         Assert.Equal("A B", Sifra.FiltrujText("a\r\nb"));
 
     [Fact]
-    public void VynechaneZnaky() =>
-        Assert.Equal(new[] { ',', '!' }, Sifra.VynechaneZnaky("Ahoj, Pepo!"));
-
-    [Fact]
     public void Znacky()
     {
         Assert.Equal("VXMEZERAXXPETX", Sifra.PripravText("v 5"));
