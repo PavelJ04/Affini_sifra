@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -28,14 +27,12 @@ public static class Sifra
         "XPETX", "XSESTX", "XSEDMX", "XOSMX", "XDEVETX",
     };
 
+    // hleda znacky zleva doprava, takze nevadi ani znacky hned za sebou
     private static readonly Regex VzorZnacek = new Regex(
-        string.Join("|", new[] { ZnackaMezera }.Concat(ZnackyCisel).OrderByDescending(z => z.Length)));
-
-    public static readonly int[] PripustnaA =
-        Enumerable.Range(1, Modul - 1).Where(a => Nsd(a, Modul) == 1).ToArray();
+        "XMEZERAX|XNULAX|XJEDNAX|XDVAX|XTRIX|XCTYRIX|XPETX|XSESTX|XSEDMX|XOSMX|XDEVETX");
 
     // % v C# vraci pro zaporna cisla zaporny vysledek (-3 % 26 = -3)
-    public static int Mod(int x, int m = Modul) => ((x % m) + m) % m;
+    public static int Mod(int x) => ((x % Modul) + Modul) % Modul;
 
     public static int Nsd(int x, int y)
     {
@@ -50,20 +47,15 @@ public static class Sifra
         return x;
     }
 
-    // rozsireny Eukleiduv algoritmus
-    public static int ModularniInverze(int a, int m = Modul)
+    // hleda x takove, aby a * x mod 26 = 1
+    public static int ModularniInverze(int a)
     {
-        int stareR = Mod(a, m), r = m;
-        int stareX = 1, x = 0;
-        while (r != 0)
+        for (int x = 1; x < Modul; x++)
         {
-            int podil = stareR / r;
-            (stareR, r) = (r, stareR - podil * r);
-            (stareX, x) = (x, stareX - podil * x);
+            if (Mod(a * x) == 1)
+                return x;
         }
-        if (stareR != 1)
-            throw new ChybaVstupuException($"Číslo {a} nemá inverzi modulo {m} (není s {m} nesoudělné).");
-        return Mod(stareX, m);
+        throw new ChybaVstupuException($"Číslo {a} nemá inverzi modulo 26.");
     }
 
     public static (int a, int b) OverKlic(int a, int b)
@@ -72,21 +64,16 @@ public static class Sifra
         b = Mod(b);
         if (Nsd(a, Modul) != 1)
             throw new ChybaVstupuException(
-                $"Klíč a = {a} je soudělný s 26, k takovému a neexistuje inverze. " +
-                $"Přípustné hodnoty: {string.Join(", ", PripustnaA)}.");
+                $"Klíč a = {a} je soudělný s 26. Povolené hodnoty a: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25.");
         return (a, b);
     }
 
     public static (int a, int b) NactiKlic(string textA, string textB)
     {
-        textA = textA.Trim();
-        textB = textB.Trim();
-        if (textA == "" || textB == "")
-            throw new ChybaVstupuException("Zadejte oba klíče a i b.");
-        if (!int.TryParse(textA, NumberStyles.Integer, CultureInfo.InvariantCulture, out int a))
-            throw new ChybaVstupuException($"Klíč a musí být celé číslo (zadáno „{textA}“).");
-        if (!int.TryParse(textB, NumberStyles.Integer, CultureInfo.InvariantCulture, out int b))
-            throw new ChybaVstupuException($"Klíč b musí být celé číslo (zadáno „{textB}“).");
+        if (!int.TryParse(textA.Trim(), out int a))
+            throw new ChybaVstupuException("Klíč a musí být celé číslo.");
+        if (!int.TryParse(textB.Trim(), out int b))
+            throw new ChybaVstupuException("Klíč b musí být celé číslo.");
         return OverKlic(a, b);
     }
 
@@ -99,12 +86,12 @@ public static class Sifra
             if (CharUnicodeInfo.GetUnicodeCategory(znak) != UnicodeCategory.NonSpacingMark)
                 vysledek.Append(znak);
         }
-        return vysledek.ToString().Normalize(NormalizationForm.FormC);
+        return vysledek.ToString();
     }
 
     public static string FiltrujText(string text)
     {
-        string upraveny = OdstranDiakritiku(text.Replace("\r\n", "\n")).ToUpperInvariant();
+        string upraveny = OdstranDiakritiku(text.Replace("\r\n", "\n")).ToUpper();
         var znaky = new StringBuilder();
         foreach (char znak in upraveny)
         {
@@ -113,7 +100,7 @@ public static class Sifra
             else if (char.IsWhiteSpace(znak))
                 znaky.Append(' ');
         }
-        return znaky.ToString().Trim(' ');
+        return znaky.ToString().Trim();
     }
 
     public static string NahradMezeryACisla(string filtrovanyText)
@@ -134,9 +121,11 @@ public static class Sifra
     public static string ObnovMezeryACisla(string text)
     {
         return VzorZnacek.Replace(text, nalez =>
-            nalez.Value == ZnackaMezera
-                ? " "
-                : Array.IndexOf(ZnackyCisel, nalez.Value).ToString(CultureInfo.InvariantCulture));
+        {
+            if (nalez.Value == ZnackaMezera)
+                return " ";
+            return Array.IndexOf(ZnackyCisel, nalez.Value).ToString();
+        });
     }
 
     public static string PripravText(string otevrenyText) => NahradMezeryACisla(FiltrujText(otevrenyText));
@@ -180,23 +169,22 @@ public static class Sifra
         (a, b) = OverKlic(a, b);
         int aInverze = ModularniInverze(a);
 
-        string ciste = string.Concat(sifrovanyText.Where(z => !char.IsWhiteSpace(z))).ToUpperInvariant();
-        if (ciste == "")
-            throw new ChybaVstupuException("Zadejte šifrový text k dešifrování.");
-
-        var nepovolene = ciste.Where(z => !Abeceda.Contains(z)).Distinct().OrderBy(z => z).ToList();
-        if (nepovolene.Count > 0)
-            throw new ChybaVstupuException(
-                "Šifrový text smí obsahovat jen písmena A–Z a mezery. " +
-                $"Nepovolené znaky: {string.Join(" ", nepovolene)}");
-
         var otevreny = new StringBuilder();
-        foreach (char znak in ciste)
+        foreach (char znak in sifrovanyText.ToUpper())
         {
+            if (char.IsWhiteSpace(znak))
+                continue;
+            if (!Abeceda.Contains(znak))
+                throw new ChybaVstupuException(
+                    $"Zašifrovaný text smí obsahovat jen písmena A-Z a mezery (nepovolený znak: {znak}).");
+
             int st = Abeceda.IndexOf(znak);
             int ot = Mod(aInverze * (st - b));
             otevreny.Append(Abeceda[ot]);
         }
+        if (otevreny.Length == 0)
+            throw new ChybaVstupuException("Zadejte zašifrovaný text.");
+
         return ObnovMezeryACisla(otevreny.ToString());
     }
 
@@ -206,7 +194,7 @@ public static class Sifra
         (a, b) = OverKlic(a, b);
         int aInverze = ModularniInverze(a);
         var vysledek = new StringBuilder();
-        foreach (char znak in sifrovanyText.ToUpperInvariant())
+        foreach (char znak in sifrovanyText.ToUpper())
         {
             int st = Abeceda.IndexOf(znak);
             if (st >= 0)

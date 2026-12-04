@@ -5,7 +5,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
     <RootNamespace>AfinniSifra</RootNamespace>
     <AssemblyName>AfinniSifra</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>

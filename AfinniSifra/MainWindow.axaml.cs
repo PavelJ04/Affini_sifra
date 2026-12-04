@@ -49,7 +49,7 @@ public partial class MainWindow : Window
             var (a, b) = Sifra.NactiKlic(textBoxKlicA.Text ?? "", textBoxKlicB.Text ?? "");
             textBoxVysledek.Text = Sifra.Desifruj(sifrovany, a, b);
             textBoxSifrovaAbeceda.Text = SMezerami(Sifra.SifrovaAbeceda(a, b));
-            textBoxFiltrovany.Text = string.Concat(sifrovany.Split()).ToUpperInvariant();
+            textBoxFiltrovany.Text = string.Concat(sifrovany.Split()).ToUpper();
             textBoxPripraveny.Text = Sifra.DesifrujSeZnackami(sifrovany, a, b);
 
             textBlockFiltrovanyNadpis.Text = "Zašifrovaný text bez mezer:";
