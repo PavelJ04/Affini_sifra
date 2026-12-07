@@ -16,7 +16,6 @@ public partial class MainWindow : Window
         textBoxAbeceda.Text = SMezerami(Sifra.Abeceda);
     }
 
-    // "ABC" -> "A B C", aby byla abeceda a sifrova abeceda pod sebou
     private static string SMezerami(string text) => string.Join(" ", text.ToCharArray());
 
     private void ButtonSifruj_Click(object? sender, RoutedEventArgs e)
@@ -30,9 +29,9 @@ public partial class MainWindow : Window
             textBoxFiltrovany.Text = Sifra.FiltrujText(otevreny);
             textBoxPripraveny.Text = Sifra.PripravText(otevreny);
 
-            textBlockFiltrovanyNadpis.Text = "Vyfiltrovaný text:";
-            textBlockPripravenyNadpis.Text = "Text vstupující do šifry:";
-            textBlockVysledekNadpis.Text = "Zašifrovaná zpráva:";
+            textBlockFiltrovanyNadpis.Text = "Vyfiltrovaný text (bez diakritiky a speciálních znaků):";
+            textBlockPripravenyNadpis.Text = "Text vstupující do šifry (mezera = XMEZERAX, číslice = slovo):";
+            textBlockVysledekNadpis.Text = "Zašifrovaná zpráva (po pěticích):";
             ZobrazStav("", false);
         }
         catch (ChybaVstupuException ex)

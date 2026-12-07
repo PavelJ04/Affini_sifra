@@ -11,7 +11,6 @@ public class ChybaVstupuException : Exception
     public ChybaVstupuException(string zprava) : base(zprava) { }
 }
 
-// Afinni sifra: ST = (a * OT + b) mod 26,  OT = a^-1 * (ST - b) mod 26
 public static class Sifra
 {
     public const string Abeceda = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -20,18 +19,15 @@ public static class Sifra
 
     public const string ZnackaMezera = "XMEZERAX";
 
-    // index v poli = cislice
     public static readonly string[] ZnackyCisel =
     {
         "XNULAX", "XJEDNAX", "XDVAX", "XTRIX", "XCTYRIX",
         "XPETX", "XSESTX", "XSEDMX", "XOSMX", "XDEVETX",
     };
 
-    // hleda znacky zleva doprava, takze nevadi ani znacky hned za sebou
     private static readonly Regex VzorZnacek = new Regex(
         "XMEZERAX|XNULAX|XJEDNAX|XDVAX|XTRIX|XCTYRIX|XPETX|XSESTX|XSEDMX|XOSMX|XDEVETX");
 
-    // % v C# vraci pro zaporna cisla zaporny vysledek (-3 % 26 = -3)
     public static int Mod(int x) => ((x % Modul) + Modul) % Modul;
 
     public static int Nsd(int x, int y)
@@ -47,7 +43,6 @@ public static class Sifra
         return x;
     }
 
-    // hleda x takove, aby a * x mod 26 = 1
     public static int ModularniInverze(int a)
     {
         for (int x = 1; x < Modul; x++)
@@ -188,7 +183,6 @@ public static class Sifra
         return ObnovMezeryACisla(otevreny.ToString());
     }
 
-    // jen pro vypis mezikroku v GUI - znacky XMEZERAX apod. zustanou
     public static string DesifrujSeZnackami(string sifrovanyText, int a, int b)
     {
         (a, b) = OverKlic(a, b);
